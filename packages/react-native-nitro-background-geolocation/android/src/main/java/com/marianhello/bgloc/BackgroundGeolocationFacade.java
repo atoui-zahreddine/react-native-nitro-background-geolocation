@@ -276,12 +276,9 @@ public class BackgroundGeolocationFacade {
 
         unregisterLocationModeChangeReceiver();
         unregisterServiceBroadcast();
-
-        if (getConfig().getStopOnTerminate()) {
-            stopBackgroundService();
-        } else {
-            mService.startHeadlessTask();
-        }
+        // A finished Activity (Back on Android 12+) does not terminate the app. The service applies
+        // stopOnTerminate when the task is removed or the process dies (LocationServiceImpl).
+        mService.startHeadlessTask();
     }
 
     public Collection<BackgroundLocation> getLocations() {

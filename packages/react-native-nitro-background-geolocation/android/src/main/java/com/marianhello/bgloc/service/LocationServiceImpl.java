@@ -271,9 +271,9 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
-            // Android restarted the service after it killed the process.
-            if (getConfig().getStopOnTerminate()) {
-                logger.info("Process was terminated and stopOnTerminate is set. Stopping self");
+            // Android restarted the service after the process died.
+            if (getConfig().getStopOnTerminate() && !ProcessExitReason.wasSystemKill(this)) {
+                logger.info("Process was not killed by the system and stopOnTerminate is set. Stopping self");
                 stopSelf();
                 return START_NOT_STICKY;
             }

@@ -12,8 +12,8 @@ Headless tasks run while no app UI is alive but background tracking continues. T
 
 The handler runs only when you set `lifecycle.enableHeadless: true` and no app UI is alive. That is the case:
 
-- after the app is closed (all Activities destroyed) with `stopOnTerminate: false`,
-- after Android kills the process and restarts the service (`stopOnTerminate: false`),
+- after the app is closed (all Activities destroyed, for example with Back) while the service runs,
+- after Android restarts the service after a process kill (always with `stopOnTerminate: false`; with `true` only after a system kill such as low memory),
 - after the device boots (`startOnBoot: true`).
 
 In those states:
@@ -28,7 +28,6 @@ When the app UI comes back, events go to the `onX` listeners again and the handl
 
 - Add `lifecycle.enableHeadless: true` to `configure`. Without it, the handler no longer runs.
 - The handler no longer runs while the app is alive. Use the `onX` listeners for that time.
-- With `stopOnTerminate: true`, when Android kills the process, the service now stops instead of restarting with no app.
 
 ## Registration
 

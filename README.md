@@ -144,7 +144,7 @@ await BackgroundGeolocation.configure({
 
 No `headlessTaskName` option needed — the library owns the task name internally. Without `enableHeadless`, the handler never runs.
 
-> **Upgrading from 2.x:** add `enableHeadless: true`, or the handler no longer runs. The handler no longer runs while the app is alive; use the `onX` listeners for that time. With `stopOnTerminate: true`, the service now stops when Android kills the process.
+> **Upgrading from 2.x:** add `enableHeadless: true`, or the handler no longer runs. The handler no longer runs while the app is alive; use the `onX` listeners for that time.
 
 ### Which to use?
 
@@ -324,7 +324,7 @@ These tables are generated from the Config Contract with
 
 | Field | Type | Default | Platforms | Units | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lifecycle.stopOnTerminate` | `boolean` | `true` | Android, iOS | — | Stop tracking when the application is terminated.<br/>**Android:** `false` keeps the service alive after the app is closed and restarts it after Android kills the process. `true` stops it in both cases. With `false` and `enableHeadless`, the headless handler gets the events while no app UI is alive.<br/>**iOS:** `false` enables native continuation after the app is terminated. |
+| `lifecycle.stopOnTerminate` | `boolean` | `true` | Android, iOS | — | Stop tracking when the application is terminated.<br/>**Android:** `true`: the service stops when the user removes the app from Recents or force-stops it. After a system kill (low memory, crash), Android restarts it (on Android 10 and older, it stops). Back, which finishes the Activity on Android 12+, does not stop it. `false`: the service also keeps running after the user removes the app. With `enableHeadless`, the headless handler gets the events while no app UI is alive.<br/>**iOS:** `false` enables native continuation after the app is terminated. |
 | `lifecycle.startOnBoot` | `boolean` | `false` | Android | — | Start the background service when the device boots. |
 | `lifecycle.enableHeadless` | `boolean` | `false` | Android | — | Send events to the `registerHeadlessHandler` handler while no app UI is alive: after the app is closed with `stopOnTerminate: false`, or after the service restarts or the device boots. While the app is alive, events go only to the `onX` listeners. |
 

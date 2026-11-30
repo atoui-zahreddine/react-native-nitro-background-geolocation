@@ -243,7 +243,7 @@ export const LIFECYCLE_CONTRACT = {
     },
     platformNotes: {
       android:
-        '`false` keeps the service alive after the app is closed and restarts it after Android kills the process. `true` stops it in both cases. With `false` and `enableHeadless`, the headless handler gets the events while no app UI is alive.',
+        '`true`: the service stops when the user removes the app from Recents or force-stops it. After a system kill (low memory, crash), Android restarts it (on Android 10 and older, it stops). Back, which finishes the Activity on Android 12+, does not stop it. `false`: the service also keeps running after the user removes the app. With `enableHeadless`, the headless handler gets the events while no app UI is alive.',
       ios: '`false` enables native continuation after the app is terminated.',
     },
     description: 'Stop tracking when the application is terminated.',
