@@ -18,8 +18,8 @@ public extension LifecycleConfig {
   /**
    * Create a new instance of `LifecycleConfig`.
    */
-  init(stopOnTerminate: Bool, startOnBoot: Bool) {
-    self.init(stopOnTerminate, startOnBoot)
+  init(stopOnTerminate: Bool, startOnBoot: Bool, enableHeadless: Bool) {
+    self.init(stopOnTerminate, startOnBoot, enableHeadless)
   }
 
   @inline(__always)
@@ -30,5 +30,10 @@ public extension LifecycleConfig {
   @inline(__always)
   var startOnBoot: Bool {
     return self.__startOnBoot
+  }
+  
+  @inline(__always)
+  var enableHeadless: Bool {
+    return self.__enableHeadless
   }
 }

@@ -28,6 +28,7 @@ import {
  *   what keeps location flowing with only while-in-use permission — no
  *   ACCESS_BACKGROUND_LOCATION needed.
  * - `stopOnTerminate: false` keeps recording after the app is killed.
+ * - `enableHeadless: true` sends events to `registerHeadless.ts` after that.
  */
 export const LONG_TRACKING_BASELINE: ConfigureOptions = {
   tracking: {
@@ -44,6 +45,7 @@ export const LONG_TRACKING_BASELINE: ConfigureOptions = {
   lifecycle: {
     stopOnTerminate: false,
     startOnBoot: false,
+    enableHeadless: true,
   },
   activity: {
     activitiesInterval: 30000,

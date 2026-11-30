@@ -78,7 +78,8 @@ enum ConfigContractMapper {
     private static func readLifecycle(_ dictionary: NSDictionary) throws -> LifecycleConfig {
         return LifecycleConfig(
             stopOnTerminate: ConfigConverters.readBool(dictionary, key: "stopOnTerminate", fallback: LifecycleDefaults.stopOnTerminate),
-            startOnBoot: false
+            startOnBoot: false,
+            enableHeadless: false
         )
     }
 

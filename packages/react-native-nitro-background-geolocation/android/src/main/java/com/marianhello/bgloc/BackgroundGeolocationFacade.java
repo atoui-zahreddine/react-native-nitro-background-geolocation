@@ -262,6 +262,10 @@ public class BackgroundGeolocationFacade {
     public void resume() {
         mIsPaused = false;
         mService.stopHeadlessTask();
+        // destroy() unregistered the broadcast; the JS listeners get events again from here.
+        if (LocationServiceImpl.isRunning()) {
+            registerServiceBroadcast();
+        }
         if (!getConfig().getStartForeground()) {
             mService.stopForeground();
         }

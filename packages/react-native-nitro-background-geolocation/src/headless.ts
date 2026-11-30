@@ -7,7 +7,7 @@ import type {
 
 /**
  * Internal name of the library-owned headless task. Must match
- * [`LIB_TASK_NAME`](../android/src/main/java/com/margelo/nitro/nitrobackgroundgeolocation/NitroBackgroundGeolocation.kt)
+ * [`TASK_NAME`](../android/src/main/java/com/margelo/nitro/nitrobackgroundgeolocation/HeadlessTaskRegistry.kt)
  * on the Android side. Users do not interact with this string.
  */
 export const HEADLESS_TASK_NAME = '__rn-nitro-bg-geo-headless__';
@@ -44,6 +44,9 @@ function parseHeadlessPayload(raw: RawHeadlessPayload): HeadlessEvent {
   }
 }
 
+let handlerRegistered = false;
+export const isHeadlessHandlerRegistered = (): boolean => handlerRegistered;
+
 let appHasBooted = false;
 if (typeof AppRegistry.runApplication === 'function') {
   const originalRunApplication = AppRegistry.runApplication.bind(AppRegistry);
@@ -56,8 +59,9 @@ if (typeof AppRegistry.runApplication === 'function') {
 }
 
 /**
- * Register a handler that fires on background geolocation events when
- * the app process is no longer running.
+ * Register a handler that fires on background geolocation events while
+ * no app UI is alive. It needs `configure({ lifecycle: { enableHeadless: true } })`.
+ * While the app is alive, events go only to the `onX` listeners.
  *
  * **Must be called at module load time** — top-level in your entry
  * file (e.g. `index.js`), before `registerRootComponent`. The native
@@ -82,6 +86,7 @@ export function registerHeadlessHandler(handler: HeadlessHandler): void {
     );
   }
 
+  handlerRegistered = true;
   AppRegistry.registerHeadlessTask(
     HEADLESS_TASK_NAME,
     () => async (rawData: RawHeadlessPayload) => {

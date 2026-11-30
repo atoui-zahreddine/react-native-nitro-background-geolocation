@@ -224,7 +224,7 @@ describe('CONFIG_FIELDS', () => {
         Object.keys(entries).map((field) => `${group}.${field}`)
     );
     expect(Object.keys(CONFIG_FIELDS)).toEqual(expected);
-    expect(expected).toHaveLength(27);
+    expect(expected).toHaveLength(28);
   });
 
   it('carries the units and range metadata', () => {

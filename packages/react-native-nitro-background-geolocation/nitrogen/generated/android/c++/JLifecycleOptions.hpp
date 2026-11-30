@@ -35,9 +35,12 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
       jni::local_ref<jni::JBoolean> stopOnTerminate = this->getFieldValue(fieldStopOnTerminate);
       static const auto fieldStartOnBoot = clazz->getField<jni::JBoolean>("startOnBoot");
       jni::local_ref<jni::JBoolean> startOnBoot = this->getFieldValue(fieldStartOnBoot);
+      static const auto fieldEnableHeadless = clazz->getField<jni::JBoolean>("enableHeadless");
+      jni::local_ref<jni::JBoolean> enableHeadless = this->getFieldValue(fieldEnableHeadless);
       return LifecycleOptions(
         stopOnTerminate != nullptr ? std::make_optional(static_cast<bool>(stopOnTerminate->value())) : std::nullopt,
-        startOnBoot != nullptr ? std::make_optional(static_cast<bool>(startOnBoot->value())) : std::nullopt
+        startOnBoot != nullptr ? std::make_optional(static_cast<bool>(startOnBoot->value())) : std::nullopt,
+        enableHeadless != nullptr ? std::make_optional(static_cast<bool>(enableHeadless->value())) : std::nullopt
       );
     }
 
@@ -47,13 +50,14 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
      */
     [[maybe_unused]]
     static jni::local_ref<JLifecycleOptions::javaobject> fromCpp(const LifecycleOptions& value) {
-      using JSignature = JLifecycleOptions(jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
+      using JSignature = JLifecycleOptions(jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>, jni::alias_ref<jni::JBoolean>);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         value.stopOnTerminate.has_value() ? jni::JBoolean::valueOf(value.stopOnTerminate.value()) : nullptr,
-        value.startOnBoot.has_value() ? jni::JBoolean::valueOf(value.startOnBoot.value()) : nullptr
+        value.startOnBoot.has_value() ? jni::JBoolean::valueOf(value.startOnBoot.value()) : nullptr,
+        value.enableHeadless.has_value() ? jni::JBoolean::valueOf(value.enableHeadless.value()) : nullptr
       );
     }
   };

@@ -122,6 +122,11 @@ export const FIELD_PRESENTATION: Record<ConfigFieldPath, FieldPresentation> = {
     label: 'Start on boot',
     subtitle: 'Resume tracking automatically after the device restarts.',
   },
+  'lifecycle.enableHeadless': {
+    label: 'Headless handler',
+    subtitle:
+      'Run the headless handler while the app is closed. While the app is open, events go to the listeners.',
+  },
   'activity.activitiesInterval': {
     label: 'Activities interval',
     subtitle:

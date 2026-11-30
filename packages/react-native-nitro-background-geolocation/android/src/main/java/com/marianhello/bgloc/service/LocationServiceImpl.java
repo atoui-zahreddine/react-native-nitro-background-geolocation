@@ -120,7 +120,7 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
     private LocationDAO mLocationDAO;
     private PostLocationTask mPostLocationTask;
     private String mHeadlessTaskRunnerClass;
-    private TaskRunner mHeadlessTaskRunner;
+    private volatile TaskRunner mHeadlessTaskRunner;
 
     private long mServiceId = -1;
     private static boolean sIsRunning = false;
@@ -271,8 +271,14 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent == null) {
-            // when service was killed and restarted we will restart service
+            // Android restarted the service after it killed the process.
+            if (getConfig().getStopOnTerminate()) {
+                logger.info("Process was terminated and stopOnTerminate is set. Stopping self");
+                stopSelf();
+                return START_NOT_STICKY;
+            }
             start();
+            startHeadlessTask();
             return START_STICKY;
         }
 
@@ -290,6 +296,7 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
         } else {
             // Could be a BOOT-event, or the OS just randomly restarted the service...
             startForegroundService();
+            startHeadlessTask();
         }
 
         if (containsMessage(intent)) {
@@ -518,8 +525,11 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
 
     @Override
     public synchronized void startHeadlessTask() {
-        if (mHeadlessTaskRunnerClass == null &&
-            com.margelo.nitro.nitrobackgroundgeolocation.HeadlessTaskRegistry.getTaskName(this) != null) {
+        if (!isHeadlessEnabled()) {
+            mHeadlessTaskRunner = null;
+            return;
+        }
+        if (mHeadlessTaskRunnerClass == null) {
             mHeadlessTaskRunnerClass = "com.margelo.nitro.nitrobackgroundgeolocation.ReactNativeHeadlessTaskRunner";
         }
         if (mHeadlessTaskRunnerClass != null) {
@@ -691,13 +701,18 @@ public class LocationServiceImpl extends Service implements ProviderDelegate, Lo
         sLocationProviderFactory = factory;
     }
 
+    private boolean isHeadlessEnabled() {
+        return Boolean.TRUE.equals(getConfig().getEnableHeadless());
+    }
+
     private void runHeadlessTask(Task task) {
-        if (mHeadlessTaskRunner == null) {
+        TaskRunner runner = mHeadlessTaskRunner;
+        if (runner == null || !isHeadlessEnabled()) {
             return;
         }
 
         logger.debug("Running headless task: {}", task);
-        mHeadlessTaskRunner.runTask(task);
+        runner.runTask(task);
     }
 
     /**

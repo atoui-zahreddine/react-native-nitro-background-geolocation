@@ -60,6 +60,7 @@ object ConfigContractMapper {
     private fun applyLifecycle(config: Config, options: LifecycleOptions) {
         options.stopOnTerminate?.let { config.setStopOnTerminate(it) }
         options.startOnBoot?.let { config.setStartOnBoot(it) }
+        options.enableHeadless?.let { config.setEnableHeadless(it) }
     }
 
     private fun applyActivity(config: Config, options: ActivityOptions) {
@@ -108,6 +109,7 @@ object ConfigContractMapper {
     private fun readLifecycle(config: Config) = LifecycleConfig(
         stopOnTerminate = (config.stopOnTerminate ?: LifecycleDefaults.stopOnTerminate),
         startOnBoot = (config.startOnBoot ?: LifecycleDefaults.startOnBoot),
+        enableHeadless = (config.enableHeadless ?: LifecycleDefaults.enableHeadless),
     )
 
     private fun readActivity(config: Config) = ActivityConfig(

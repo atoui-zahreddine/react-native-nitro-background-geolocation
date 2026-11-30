@@ -23,7 +23,10 @@ data class LifecycleConfig(
   val stopOnTerminate: Boolean,
   @DoNotStrip
   @Keep
-  val startOnBoot: Boolean
+  val startOnBoot: Boolean,
+  @DoNotStrip
+  @Keep
+  val enableHeadless: Boolean
 ) {
   /* primary constructor */
 
@@ -32,12 +35,14 @@ data class LifecycleConfig(
     if (other !is LifecycleConfig) return false
     return Objects.deepEquals(this.stopOnTerminate, other.stopOnTerminate)
       && Objects.deepEquals(this.startOnBoot, other.startOnBoot)
+      && Objects.deepEquals(this.enableHeadless, other.enableHeadless)
   }
 
   override fun hashCode(): Int {
     return arrayOf<Any?>(
       stopOnTerminate,
-      startOnBoot
+      startOnBoot,
+      enableHeadless
     ).contentDeepHashCode()
   }
 
@@ -49,8 +54,8 @@ data class LifecycleConfig(
     @Keep
     @Suppress("unused")
     @JvmStatic
-    private fun fromCpp(stopOnTerminate: Boolean, startOnBoot: Boolean): LifecycleConfig {
-      return LifecycleConfig(stopOnTerminate, startOnBoot)
+    private fun fromCpp(stopOnTerminate: Boolean, startOnBoot: Boolean, enableHeadless: Boolean): LifecycleConfig {
+      return LifecycleConfig(stopOnTerminate, startOnBoot, enableHeadless)
     }
   }
 }

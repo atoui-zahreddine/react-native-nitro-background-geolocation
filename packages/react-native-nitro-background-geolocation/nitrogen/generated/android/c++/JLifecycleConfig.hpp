@@ -35,9 +35,12 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
       jboolean stopOnTerminate = this->getFieldValue(fieldStopOnTerminate);
       static const auto fieldStartOnBoot = clazz->getField<jboolean>("startOnBoot");
       jboolean startOnBoot = this->getFieldValue(fieldStartOnBoot);
+      static const auto fieldEnableHeadless = clazz->getField<jboolean>("enableHeadless");
+      jboolean enableHeadless = this->getFieldValue(fieldEnableHeadless);
       return LifecycleConfig(
         static_cast<bool>(stopOnTerminate),
-        static_cast<bool>(startOnBoot)
+        static_cast<bool>(startOnBoot),
+        static_cast<bool>(enableHeadless)
       );
     }
 
@@ -47,13 +50,14 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
      */
     [[maybe_unused]]
     static jni::local_ref<JLifecycleConfig::javaobject> fromCpp(const LifecycleConfig& value) {
-      using JSignature = JLifecycleConfig(jboolean, jboolean);
+      using JSignature = JLifecycleConfig(jboolean, jboolean, jboolean);
       static const auto clazz = javaClassStatic();
       static const auto create = clazz->getStaticMethod<JSignature>("fromCpp");
       return create(
         clazz,
         value.stopOnTerminate,
-        value.startOnBoot
+        value.startOnBoot,
+        value.enableHeadless
       );
     }
   };

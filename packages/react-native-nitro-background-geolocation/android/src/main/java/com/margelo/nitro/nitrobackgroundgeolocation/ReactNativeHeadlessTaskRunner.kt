@@ -12,18 +12,12 @@ class ReactNativeHeadlessTaskRunner : AbstractTaskRunner() {
             task.onError("Cannot run headless task without Android context.")
             return
         }
-        val taskName = HeadlessTaskRegistry.getTaskName(context)
-        if (taskName.isNullOrBlank()) {
-            task.onError("Cannot run headless task because no task name is registered.")
-            return
-        }
-
         try {
             val taskBundle = task.bundle
             val params = bundleToJson(taskBundle.getBundle("params")).toString()
             val intent = HeadlessTaskService.createIntent(
                 context,
-                taskName,
+                HeadlessTaskRegistry.TASK_NAME,
                 task.name,
                 params
             )

@@ -4,17 +4,31 @@ sidebar_position: 6
 
 # Headless Tasks
 
-Headless tasks run when the app process has been killed but background tracking continues. The native service spins up a lightweight JS context to execute the registered handler on each location, stationary, or activity event.
+Headless tasks run while no app UI is alive but background tracking continues. The native service spins up a lightweight JS context to execute the registered handler on each location, stationary, or activity event.
 
 > **Platform:** Android only. iOS does not support killed-state JS execution — see [Native Continuation](./platform-quirks#ios-native-continuation) for the iOS pattern.
 
 ## How it works
 
-When the app is killed but `stopOnTerminate: false` is set and you've called `registerHeadlessHandler`:
+The handler runs only when you set `lifecycle.enableHeadless: true` and no app UI is alive. That is the case:
+
+- after the app is closed (all Activities destroyed) with `stopOnTerminate: false`,
+- after Android kills the process and restarts the service (`stopOnTerminate: false`),
+- after the device boots (`startOnBoot: true`).
+
+In those states:
 
 1. The Android service keeps tracking.
 2. On each event, the service starts a fresh JS context.
 3. It invokes your handler with a typed `HeadlessEvent` payload.
+
+When the app UI comes back, events go to the `onX` listeners again and the handler stops.
+
+## Upgrading from 2.x
+
+- Add `lifecycle.enableHeadless: true` to `configure`. Without it, the handler no longer runs.
+- The handler no longer runs while the app is alive. Use the `onX` listeners for that time.
+- With `stopOnTerminate: true`, when Android kills the process, the service now stops instead of restarting with no app.
 
 ## Registration
 
@@ -55,17 +69,20 @@ type HeadlessEvent =
 
 ## Configuration
 
-Nothing extra to set. As long as `stopOnTerminate: false` is configured, the library wires up the rest:
+Opt in with `enableHeadless`. Without it, the handler never runs and the service starts no JS context:
 
 ```ts
 await BackgroundGeolocation.configure({
   lifecycle: {
     stopOnTerminate: false,
     startOnBoot: true,
+    enableHeadless: true,
   },
   // ... other groups
 });
 ```
+
+In development, `configure` warns when `enableHeadless` is `true` but no handler is registered.
 
 > The library owns the headless task name internally — you do not pass a `headlessTaskName` option. The library registers `AppRegistry.registerHeadlessTask` against its own internal name when you call `registerHeadlessHandler`.
 
@@ -75,18 +92,18 @@ The latest call replaces the previous handler. There is one active handler at a 
 
 ## Headless handler vs onLocation
 
-Both fire simultaneously when the app is alive. The headless handler additionally fires when the app is killed.
+Each event goes to exactly one of them.
 
 | | `onLocation` | Headless handler |
 |---|---|---|
-| App foreground | Fires | Fires |
-| App background | Fires | Fires |
-| App killed | Does not fire | Fires (Android only) |
+| App foreground | Fires | Does not fire |
+| App background | Fires | Does not fire |
+| App closed or killed | Does not fire | Fires (Android only, with `enableHeadless`) |
 | Use case | UI updates, in-app logic | Background persistence, server sync |
 
 ## Constraints
 
-- The headless handler runs in a fresh, short-lived JS context. Module-level state from your running app is **not** available.
+- Do not rely on module-level state from your running app. After a process kill, restart or boot, the handler runs in a fresh JS context. After the app is only closed, React Native may reuse the existing context.
 - Long-running async work may be killed by the OS. Keep handlers fast (sub-second).
 - If you only need to POST to a server, the plugin's built-in [HTTP posting](./http-posting) is usually a better fit — no JS round-trip required.
 

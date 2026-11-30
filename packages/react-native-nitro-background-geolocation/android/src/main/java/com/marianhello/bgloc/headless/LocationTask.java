@@ -23,20 +23,24 @@ public abstract class LocationTask extends Task {
         Bundle bundle = new Bundle();
         Bundle params = new Bundle();
 
-        if (mLocation.getLocationId() != null) params.putLong("id", mLocation.getLocationId());
-        params.putString("provider", mLocation.getProvider());
-        params.putInt("locationProvider", mLocation.getLocationProvider());
+        // Every key of the typed JS `Location`, with the same fallbacks as ConfigMapper.toJsLocation.
+        Long locationId = mLocation.getLocationId();
+        Integer locationProvider = mLocation.getLocationProvider();
+        String provider = mLocation.getProvider();
+        params.putLong("id", locationId != null ? locationId : 0L);
+        params.putString("provider", provider != null ? provider : "");
+        params.putInt("locationProvider", locationProvider != null ? locationProvider : 0);
         params.putLong("time", mLocation.getTime());
         params.putDouble("latitude", mLocation.getLatitude());
         params.putDouble("longitude", mLocation.getLongitude());
-        if (mLocation.hasAccuracy()) params.putFloat("accuracy", mLocation.getAccuracy());
-        if (mLocation.hasVerticalAccuracy()) params.putFloat("altitudeAccuracy", mLocation.getVerticalAccuracy());
-        if (mLocation.hasSpeed()) params.putFloat("speed", mLocation.getSpeed());
-        if (mLocation.hasAltitude()) params.putDouble("altitude", mLocation.getAltitude());
-        if (mLocation.hasBearing()) params.putFloat("bearing", mLocation.getBearing());
-        if (mLocation.hasRadius()) params.putFloat("radius", mLocation.getRadius());
-        if (mLocation.hasIsFromMockProvider()) params.putBoolean("isFromMockProvider", mLocation.isFromMockProvider());
-        if (mLocation.hasMockLocationsEnabled()) params.putBoolean("mockLocationsEnabled", mLocation.areMockLocationsEnabled());
+        params.putFloat("accuracy", mLocation.getAccuracy());
+        params.putFloat("altitudeAccuracy", mLocation.hasVerticalAccuracy() ? mLocation.getVerticalAccuracy() : 0f);
+        params.putFloat("speed", mLocation.getSpeed());
+        params.putDouble("altitude", mLocation.getAltitude());
+        params.putFloat("bearing", mLocation.getBearing());
+        params.putFloat("radius", mLocation.getRadius());
+        params.putBoolean("isFromMockProvider", mLocation.isFromMockProvider());
+        params.putBoolean("mockLocationsEnabled", mLocation.areMockLocationsEnabled());
 
         bundle.putString("name", getName());
         bundle.putBundle("params", params);

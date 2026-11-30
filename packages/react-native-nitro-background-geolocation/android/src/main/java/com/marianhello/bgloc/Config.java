@@ -62,6 +62,7 @@ public class Config implements Parcelable
     private Integer activitiesInterval; //milliseconds
     private Boolean stopOnTerminate;
     private Boolean startOnBoot;
+    private Boolean enableHeadless;
     private Boolean startForeground;
     private Boolean notificationsEnabled;
     private Boolean stopOnStillActivity;
@@ -92,6 +93,7 @@ public class Config implements Parcelable
         this.activitiesInterval = config.activitiesInterval;
         this.stopOnTerminate = config.stopOnTerminate;
         this.startOnBoot = config.startOnBoot;
+        this.enableHeadless = config.enableHeadless;
         this.startForeground = config.startForeground;
         this.notificationsEnabled = config.notificationsEnabled;
         this.stopOnStillActivity = config.stopOnStillActivity;
@@ -117,6 +119,7 @@ public class Config implements Parcelable
         setNotificationIconColor(in.readString());
         setStopOnTerminate((Boolean) in.readValue(null));
         setStartOnBoot((Boolean) in.readValue(null));
+        setEnableHeadless((Boolean) in.readValue(null));
         setStartForeground((Boolean) in.readValue(null));
         setNotificationsEnabled((Boolean) in.readValue(null));
         setLocationProvider(in.readInt());
@@ -144,6 +147,7 @@ public class Config implements Parcelable
         config.fastestInterval = TrackingDefaults.fastestInterval;
         config.stopOnTerminate = LifecycleDefaults.stopOnTerminate;
         config.startOnBoot = LifecycleDefaults.startOnBoot;
+        config.enableHeadless = LifecycleDefaults.enableHeadless;
         config.activitiesInterval = ActivityDefaults.activitiesInterval;
         config.stopOnStillActivity = ActivityDefaults.stopOnStillActivity;
         config.notificationsEnabled = NotificationDefaults.notificationsEnabled;
@@ -181,6 +185,7 @@ public class Config implements Parcelable
         out.writeString(getNotificationIconColor());
         out.writeValue(getStopOnTerminate());
         out.writeValue(getStartOnBoot());
+        out.writeValue(getEnableHeadless());
         out.writeValue(getStartForeground());
         out.writeValue(getNotificationsEnabled());
         out.writeInt(getLocationProvider());
@@ -343,6 +348,18 @@ public class Config implements Parcelable
 
     public void setStartOnBoot(Boolean startOnBoot) {
         this.startOnBoot = startOnBoot;
+    }
+
+    public boolean hasEnableHeadless() {
+        return enableHeadless != null;
+    }
+
+    public Boolean getEnableHeadless() {
+        return enableHeadless;
+    }
+
+    public void setEnableHeadless(Boolean enableHeadless) {
+        this.enableHeadless = enableHeadless;
     }
 
     public boolean hasStartForeground() {
@@ -542,6 +559,7 @@ public class Config implements Parcelable
                 .append(" stopOnTerminate=" ).append(getStopOnTerminate())
                 .append(" stopOnStillActivity=").append(getStopOnStillActivity())
                 .append(" startOnBoot=").append(getStartOnBoot())
+                .append(" enableHeadless=").append(getEnableHeadless())
                 .append(" startForeground=").append(getStartForeground())
                 .append(" notificationsEnabled=").append(getNotificationsEnabled())
                 .append(" locationProvider=").append(getLocationProvider())
@@ -599,6 +617,9 @@ public class Config implements Parcelable
         }
         if (config2.hasStartOnBoot()) {
             merger.setStartOnBoot(config2.getStartOnBoot());
+        }
+        if (config2.hasEnableHeadless()) {
+            merger.setEnableHeadless(config2.getEnableHeadless());
         }
         if (config2.hasLocationProvider()) {
             merger.setLocationProvider(config2.getLocationProvider());

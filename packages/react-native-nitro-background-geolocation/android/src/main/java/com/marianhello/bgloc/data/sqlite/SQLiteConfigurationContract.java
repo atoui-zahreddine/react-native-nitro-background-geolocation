@@ -27,6 +27,7 @@ public final class SQLiteConfigurationContract {
         public static final String COLUMN_NAME_NOTIF_COLOR = "notification_icon_color";
         public static final String COLUMN_NAME_STOP_TERMINATE = "stop_terminate";
         public static final String COLUMN_NAME_START_BOOT = "start_boot";
+        public static final String COLUMN_NAME_ENABLE_HEADLESS = "enable_headless";
         public static final String COLUMN_NAME_START_FOREGROUND = "start_foreground";
         public static final String COLUMN_NAME_NOTIFICATIONS_ENABLED = "notifications_enabled";
         public static final String COLUMN_NAME_STOP_ON_STILL = "stop_still";
@@ -56,6 +57,7 @@ public final class SQLiteConfigurationContract {
                         ConfigurationEntry.COLUMN_NAME_STOP_TERMINATE + INTEGER_TYPE + COMMA_SEP +
                         ConfigurationEntry.COLUMN_NAME_STOP_ON_STILL + INTEGER_TYPE + COMMA_SEP +
                         ConfigurationEntry.COLUMN_NAME_START_BOOT + INTEGER_TYPE + COMMA_SEP +
+                        ConfigurationEntry.COLUMN_NAME_ENABLE_HEADLESS + INTEGER_TYPE + COMMA_SEP +
                         ConfigurationEntry.COLUMN_NAME_START_FOREGROUND + INTEGER_TYPE + COMMA_SEP +
                         ConfigurationEntry.COLUMN_NAME_NOTIFICATIONS_ENABLED + INTEGER_TYPE + COMMA_SEP +
                         ConfigurationEntry.COLUMN_NAME_LOCATION_PROVIDER + TEXT_TYPE + COMMA_SEP +

@@ -1,8 +1,8 @@
 import { registerHeadlessHandler } from 'react-native-nitro-background-geolocation';
 import { appendSpoolEvent } from './lib/tracking/spoolStore';
 
-// Runs in a headless JS context after the app is killed (stopOnTerminate:
-// false). Must be registered before the router entry — index.js imports this
+// Runs in a headless JS context while no app UI is alive (stopOnTerminate:
+// false and enableHeadless: true). Must be registered before the router entry — index.js imports this
 // module first, and ES module evaluation order guarantees it runs before
 // expo-router/entry.
 //

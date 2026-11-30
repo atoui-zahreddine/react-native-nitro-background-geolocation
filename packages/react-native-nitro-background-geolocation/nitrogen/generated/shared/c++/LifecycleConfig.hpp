@@ -41,10 +41,11 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
   public:
     bool stopOnTerminate     SWIFT_PRIVATE;
     bool startOnBoot     SWIFT_PRIVATE;
+    bool enableHeadless     SWIFT_PRIVATE;
 
   public:
     LifecycleConfig() = default;
-    explicit LifecycleConfig(bool stopOnTerminate, bool startOnBoot): stopOnTerminate(stopOnTerminate), startOnBoot(startOnBoot) {}
+    explicit LifecycleConfig(bool stopOnTerminate, bool startOnBoot, bool enableHeadless): stopOnTerminate(stopOnTerminate), startOnBoot(startOnBoot), enableHeadless(enableHeadless) {}
 
   public:
     friend bool operator==(const LifecycleConfig& lhs, const LifecycleConfig& rhs) = default;
@@ -61,13 +62,15 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::nitrobackgroundgeolocation::LifecycleConfig(
         JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate"))),
-        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot")))
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot"))),
+        JSIConverter<bool>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrobackgroundgeolocation::LifecycleConfig& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate"), JSIConverter<bool>::toJSI(runtime, arg.stopOnTerminate));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot"), JSIConverter<bool>::toJSI(runtime, arg.startOnBoot));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless"), JSIConverter<bool>::toJSI(runtime, arg.enableHeadless));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -80,6 +83,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate")))) return false;
       if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot")))) return false;
+      if (!JSIConverter<bool>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless")))) return false;
       return true;
     }
   };

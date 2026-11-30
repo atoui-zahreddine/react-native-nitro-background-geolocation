@@ -54,3 +54,15 @@ Internally the library:
 - **iOS behavior unchanged.** iOS already does not run JS while killed; `registerHeadlessHandler` is a no-op there. Documented in [Platform Quirks](../../apps/docs/docs/platform-quirks.md).
 - **`stopOnTerminate: false` without a registered handler** continues to be a valid configuration. The native service keeps running; users drain accumulated locations via `getLocations()` on next launch (the "Native Continuation"-style pattern).
 - **Future-friendly to typed payloads.** The wire format between native and JS becomes an internal contract instead of a documented string protocol the user parses.
+
+## Amendment: explicit opt-in and one sink per event
+
+The first version fired the headless task on every event while the app was alive, also when no handler was registered. React Native then logged `No task registered for key __rn-nitro-bg-geo-headless__` once per fix, and each fix started a `HeadlessJsTaskService`. Apps with a handler got each fix twice, in the `onX` listeners and in the handler.
+
+Changes:
+
+- **Opt-in.** A new config field `lifecycle.enableHeadless` (Android, default `false`) turns headless dispatch on. Native code persists it with the rest of the config, so a cold-started service can read it. The native side cannot detect a JS registration, so the opt-in is explicit. In development, `configure` warns when the field is `true` and no handler is registered.
+- **One sink per event.** Only the location service dispatches to the handler, and only while no app UI is alive: after all Activities are destroyed with `stopOnTerminate: false`, after Android restarts the service, or after boot. While the app is alive, events go only to the `onX` listeners. This is the model of the original mauron85 plugin and of transistorsoft's `enableHeadless`.
+- **`stopOnTerminate: true` stops a restarted service.** When Android kills the process and restarts the service, the service stops itself instead of tracking with no app.
+
+The registration API (`registerHeadlessHandler`, library-owned task name) is unchanged. Step 2 of the Decision no longer applies: the task name is a constant on both sides, and `HeadlessTaskRegistry` persists nothing. A user-provided task name, as in `expo-location`, was considered again: it gives native code the opt-in signal, but it brings back the string coupling this ADR removed. The config field gives the same signal without it.

@@ -19,6 +19,7 @@ object TrackingDefaults {
 object LifecycleDefaults {
     @JvmField val stopOnTerminate = true
     @JvmField val startOnBoot = false
+    @JvmField val enableHeadless = false
 }
 
 object ActivityDefaults {

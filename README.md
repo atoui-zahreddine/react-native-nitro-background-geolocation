@@ -104,7 +104,7 @@ const unsubscribe = BackgroundGeolocation.onLocation((location) => {
 
 ### 2. Headless Handler (Android only)
 
-`registerHeadlessHandler` fires on every location, stationary, and activity event regardless of app state — including when the app is killed. The native service starts a lightweight JS context to execute the handler, which receives a typed `HeadlessEvent` discriminated union.
+`registerHeadlessHandler` fires on location, stationary, and activity events while no app UI is alive: after the app is closed with `stopOnTerminate: false`, or after Android restarts the service or the device boots. It needs `lifecycle.enableHeadless: true`. The native service starts a lightweight JS context to execute the handler, which receives a typed `HeadlessEvent` discriminated union.
 
 > **iOS note:** Headless JS execution is not supported on iOS. When `stopOnTerminate: false` is set on iOS, native location monitoring may continue after app termination and persisted data becomes available when the app is relaunched by a location event. Use `getLocations()` or `getValidLocations()` after relaunch to retrieve locations recorded while the app was terminated.
 
@@ -134,19 +134,29 @@ registerHeadlessHandler(async (event) => {
 registerRootComponent(App);
 ```
 
-No `headlessTaskName` option needed — the library owns the task name internally.
+Then opt in when you configure:
+
+```typescript
+await BackgroundGeolocation.configure({
+  lifecycle: { stopOnTerminate: false, enableHeadless: true },
+});
+```
+
+No `headlessTaskName` option needed — the library owns the task name internally. Without `enableHeadless`, the handler never runs.
+
+> **Upgrading from 2.x:** add `enableHeadless: true`, or the handler no longer runs. The handler no longer runs while the app is alive; use the `onX` listeners for that time. With `stopOnTerminate: true`, the service now stops when Android kills the process.
 
 ### Which to use?
 
 | | `onLocation` | Headless Handler (Android) |
 |---|---|---|
-| App in foreground | Fires | Fires |
-| App in background | Fires | Fires |
-| App killed | Does not fire | Fires |
+| App in foreground | Fires | Does not fire |
+| App in background | Fires | Does not fire |
+| App closed or killed | Does not fire | Fires (with `enableHeadless`) |
 | Data format | Typed `Location` object | Typed `HeadlessEvent` discriminated union |
 | Use case | UI updates, in-app logic | Persisting data, server sync |
 
-You can use both at the same time. For example, use `onLocation` to update the UI and a headless task to sync locations to your server.
+Each event goes to exactly one of them. Use both to cover every app state: `onLocation` while the app is alive, the headless handler after it is gone.
 
 ## API Reference
 
@@ -314,8 +324,9 @@ These tables are generated from the Config Contract with
 
 | Field | Type | Default | Platforms | Units | Description |
 | --- | --- | --- | --- | --- | --- |
-| `lifecycle.stopOnTerminate` | `boolean` | `true` | Android, iOS | — | Stop tracking when the application is terminated.<br/>**Android:** `false` keeps the service alive and runs the headless task.<br/>**iOS:** `false` enables native continuation after the app is terminated. |
+| `lifecycle.stopOnTerminate` | `boolean` | `true` | Android, iOS | — | Stop tracking when the application is terminated.<br/>**Android:** `false` keeps the service alive after the app is closed and restarts it after Android kills the process. `true` stops it in both cases. With `false` and `enableHeadless`, the headless handler gets the events while no app UI is alive.<br/>**iOS:** `false` enables native continuation after the app is terminated. |
 | `lifecycle.startOnBoot` | `boolean` | `false` | Android | — | Start the background service when the device boots. |
+| `lifecycle.enableHeadless` | `boolean` | `false` | Android | — | Send events to the `registerHeadlessHandler` handler while no app UI is alive: after the app is closed with `stopOnTerminate: false`, or after the service restarts or the device boots. While the app is alive, events go only to the `onX` listeners. |
 
 #### `activity`
 

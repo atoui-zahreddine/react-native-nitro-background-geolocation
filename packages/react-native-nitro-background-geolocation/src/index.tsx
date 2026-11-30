@@ -5,6 +5,7 @@ import type {
   NitroBackgroundGeolocation,
 } from './NitroBackgroundGeolocation.nitro';
 import { CONFIG_FIELDS, foreignFields, type ConfigPlatform } from './contract';
+import { isHeadlessHandlerRegistered } from './headless';
 
 export {
   registerHeadlessHandler,
@@ -95,10 +96,26 @@ function warnForeignWrites(options: ConfigureOptions): void {
   }
 }
 
+function warnHeadlessWithoutHandler(options: ConfigureOptions): void {
+  if (
+    Platform.OS === 'android' &&
+    options.lifecycle?.enableHeadless === true &&
+    !isHeadlessHandlerRegistered()
+  ) {
+    console.warn(
+      '[BackgroundGeolocation] lifecycle.enableHeadless is true, but no handler is registered. ' +
+        'Call registerHeadlessHandler at the top level of the entry file.'
+    );
+  }
+}
+
 const BackgroundGeolocation: OwnMethods = {
   // Lifecycle
   configure: (options) => {
-    if (__DEV__) warnForeignWrites(options);
+    if (__DEV__) {
+      warnForeignWrites(options);
+      warnHeadlessWithoutHandler(options);
+    }
     return getInstance().configure(options);
   },
   start: forward('start'),

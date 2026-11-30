@@ -19,7 +19,6 @@ import com.marianhello.bgloc.PluginDelegate
 import com.marianhello.bgloc.PluginException
 import com.marianhello.bgloc.data.BackgroundActivity
 import com.marianhello.bgloc.data.BackgroundLocation
-import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -40,13 +39,6 @@ class NitroBackgroundGeolocation :
 
     companion object {
         private const val TAG = "NitroBGGeo"
-
-        /**
-         * Library-owned headless task name. Must match `HEADLESS_TASK_NAME`
-         * in the TypeScript headless module. Users do not interact with
-         * this string — the JS-side `registerHeadlessHandler` API hides it.
-         */
-        const val LIB_TASK_NAME = "__rn-nitro-bg-geo-headless__"
     }
 
     private val context
@@ -111,15 +103,7 @@ class NitroBackgroundGeolocation :
         return Promise.parallel {
             val resolvedConfig = Config(facade.config)
             ConfigMapper.applyNativeConfig(resolvedConfig, options)
-
-            // The library always owns the headless task name. The JS side
-            // may or may not have a handler registered against it; if no
-            // handler is bound, the headless runner is a safe no-op.
-            HeadlessTaskRegistry.setTaskName(context, LIB_TASK_NAME)
             facade.reconfigure(resolvedConfig)
-            if (facade.isRunning) {
-                facade.registerHeadlessTask(ReactNativeHeadlessTaskRunner::class.java.name)
-            }
         }
     }
 
@@ -364,6 +348,15 @@ class NitroBackgroundGeolocation :
         foregroundCallbacks.forEach { it() }
     }
 
+    // ProcessLifecycleOwner holds ON_STOP for 700 ms, so an Activity that comes back sooner after
+    // destroyFacade() gets no ON_START. Resume here so the listeners and not the headless task get events.
+    private fun resumeAfterDestroy() {
+        if (!facadeDestroyed) return
+        facadeDestroyed = false
+        Log.d(TAG, "Activity recreated after destroy")
+        facade.resume()
+    }
+
     override fun onStop(owner: LifecycleOwner) {
         Log.d(TAG, "App entered background")
         facade.pause()
@@ -387,19 +380,16 @@ class NitroBackgroundGeolocation :
     override fun onLocationChanged(location: BackgroundLocation) {
         val jsLocation = ConfigMapper.toJsLocation(location)
         locationCallbacks.forEach { it(jsLocation) }
-        fireHeadlessTask("location", location)
     }
 
     override fun onStationaryChanged(location: BackgroundLocation) {
         val jsLocation = ConfigMapper.toJsStationaryLocation(location)
         stationaryCallbacks.forEach { it(jsLocation) }
-        fireHeadlessTask("stationary", location)
     }
 
     override fun onActivityChanged(activity: BackgroundActivity) {
         val jsActivity = ConfigMapper.toJsActivity(activity)
         activityCallbacks.forEach { it(jsActivity) }
-        fireHeadlessActivityTask(activity)
     }
 
     override fun onServiceStatusChanged(status: Int) {
@@ -437,62 +427,6 @@ class NitroBackgroundGeolocation :
         httpAuthorizationCallbacks.forEach { it() }
     }
 
-    // ================================================================
-    //  Headless task helper
-    // ================================================================
-
-    private fun fireHeadlessTask(eventName: String, location: BackgroundLocation) {
-        try {
-            val params = JSONObject().apply {
-                put("id", location.locationId)
-                put("provider", location.provider)
-                put("locationProvider", location.locationProvider)
-                put("time", location.time)
-                put("latitude", location.latitude)
-                put("longitude", location.longitude)
-                put("accuracy", location.accuracy)
-                put("speed", location.speed)
-                put("altitude", location.altitude)
-                if (location.hasVerticalAccuracy()) {
-                    put("altitudeAccuracy", location.verticalAccuracy)
-                }
-                put("bearing", location.bearing)
-                put("isFromMockProvider", location.isFromMockProvider)
-                put("mockLocationsEnabled", location.areMockLocationsEnabled())
-                if (eventName == "stationary") {
-                    put("radius", location.radius)
-                }
-            }
-            val intent = HeadlessTaskService.createIntent(
-                context,
-                LIB_TASK_NAME,
-                eventName,
-                params.toString()
-            )
-            context.startService(intent)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to fire headless task", e)
-        }
-    }
-
-    private fun fireHeadlessActivityTask(activity: BackgroundActivity) {
-        try {
-            val params = JSONObject().apply {
-                put("confidence", activity.confidence)
-                put("type", BackgroundActivity.getActivityString(activity.type))
-            }
-            val intent = HeadlessTaskService.createIntent(
-                context,
-                LIB_TASK_NAME,
-                "activity",
-                params.toString()
-            )
-            context.startService(intent)
-        } catch (e: Exception) {
-            Log.e(TAG, "Failed to fire headless activity task", e)
-        }
-    }
-
     private fun destroyFacade() {
         if (facadeDestroyed) return
         facadeDestroyed = true
@@ -513,10 +447,12 @@ class NitroBackgroundGeolocation :
 
     override fun onActivityCreated(activity: android.app.Activity, savedInstanceState: Bundle?) {
         trackedActivities.add(System.identityHashCode(activity))
+        resumeAfterDestroy()
     }
 
     override fun onActivityStarted(activity: android.app.Activity) {
         trackedActivities.add(System.identityHashCode(activity))
+        resumeAfterDestroy()
     }
 
     override fun onActivityResumed(activity: android.app.Activity) {

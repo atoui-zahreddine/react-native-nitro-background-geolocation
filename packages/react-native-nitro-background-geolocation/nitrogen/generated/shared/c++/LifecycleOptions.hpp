@@ -41,10 +41,11 @@ namespace margelo::nitro::nitrobackgroundgeolocation {
   public:
     std::optional<bool> stopOnTerminate     SWIFT_PRIVATE;
     std::optional<bool> startOnBoot     SWIFT_PRIVATE;
+    std::optional<bool> enableHeadless     SWIFT_PRIVATE;
 
   public:
     LifecycleOptions() = default;
-    explicit LifecycleOptions(std::optional<bool> stopOnTerminate, std::optional<bool> startOnBoot): stopOnTerminate(stopOnTerminate), startOnBoot(startOnBoot) {}
+    explicit LifecycleOptions(std::optional<bool> stopOnTerminate, std::optional<bool> startOnBoot, std::optional<bool> enableHeadless): stopOnTerminate(stopOnTerminate), startOnBoot(startOnBoot), enableHeadless(enableHeadless) {}
 
   public:
     friend bool operator==(const LifecycleOptions& lhs, const LifecycleOptions& rhs) = default;
@@ -61,13 +62,15 @@ namespace margelo::nitro {
       jsi::Object obj = arg.asObject(runtime);
       return margelo::nitro::nitrobackgroundgeolocation::LifecycleOptions(
         JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate"))),
-        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot")))
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot"))),
+        JSIConverter<std::optional<bool>>::fromJSI(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless")))
       );
     }
     static inline jsi::Value toJSI(jsi::Runtime& runtime, const margelo::nitro::nitrobackgroundgeolocation::LifecycleOptions& arg) {
       jsi::Object obj(runtime);
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.stopOnTerminate));
       obj.setProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.startOnBoot));
+      obj.setProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless"), JSIConverter<std::optional<bool>>::toJSI(runtime, arg.enableHeadless));
       return obj;
     }
     static inline bool canConvert(jsi::Runtime& runtime, const jsi::Value& value) {
@@ -80,6 +83,7 @@ namespace margelo::nitro {
       }
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "stopOnTerminate")))) return false;
       if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "startOnBoot")))) return false;
+      if (!JSIConverter<std::optional<bool>>::canConvert(runtime, obj.getProperty(runtime, PropNameIDCache::get(runtime, "enableHeadless")))) return false;
       return true;
     }
   };

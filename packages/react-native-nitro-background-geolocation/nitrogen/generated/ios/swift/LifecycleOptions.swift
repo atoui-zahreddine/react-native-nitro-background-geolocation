@@ -18,7 +18,7 @@ public extension LifecycleOptions {
   /**
    * Create a new instance of `LifecycleOptions`.
    */
-  init(stopOnTerminate: Bool?, startOnBoot: Bool?) {
+  init(stopOnTerminate: Bool?, startOnBoot: Bool?, enableHeadless: Bool?) {
     self.init({ () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = stopOnTerminate {
         return bridge.create_std__optional_bool_(__unwrappedValue)
@@ -27,6 +27,12 @@ public extension LifecycleOptions {
       }
     }(), { () -> bridge.std__optional_bool_ in
       if let __unwrappedValue = startOnBoot {
+        return bridge.create_std__optional_bool_(__unwrappedValue)
+      } else {
+        return .init()
+      }
+    }(), { () -> bridge.std__optional_bool_ in
+      if let __unwrappedValue = enableHeadless {
         return bridge.create_std__optional_bool_(__unwrappedValue)
       } else {
         return .init()
@@ -51,6 +57,18 @@ public extension LifecycleOptions {
     return { () -> Bool? in
       if bridge.has_value_std__optional_bool_(self.__startOnBoot) {
         let __unwrapped = bridge.get_std__optional_bool_(self.__startOnBoot)
+        return __unwrapped
+      } else {
+        return nil
+      }
+    }()
+  }
+  
+  @inline(__always)
+  var enableHeadless: Bool? {
+    return { () -> Bool? in
+      if bridge.has_value_std__optional_bool_(self.__enableHeadless) {
+        let __unwrapped = bridge.get_std__optional_bool_(self.__enableHeadless)
         return __unwrapped
       } else {
         return nil

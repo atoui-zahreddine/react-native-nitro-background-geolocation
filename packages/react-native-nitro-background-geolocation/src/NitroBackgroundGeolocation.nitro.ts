@@ -242,7 +242,8 @@ export const LIFECYCLE_CONTRACT = {
       ios: { key: 'stopOnTerminate' },
     },
     platformNotes: {
-      android: '`false` keeps the service alive and runs the headless task.',
+      android:
+        '`false` keeps the service alive after the app is closed and restarts it after Android kills the process. `true` stops it in both cases. With `false` and `enableHeadless`, the headless handler gets the events while no app UI is alive.',
       ios: '`false` enables native continuation after the app is terminated.',
     },
     description: 'Stop tracking when the application is terminated.',
@@ -252,6 +253,13 @@ export const LIFECYCLE_CONTRACT = {
     platforms: ['android'],
     native: { android: { key: 'startOnBoot' } },
     description: 'Start the background service when the device boots.',
+  },
+  enableHeadless: {
+    default: false,
+    platforms: ['android'],
+    native: { android: { key: 'enableHeadless' } },
+    description:
+      'Send events to the `registerHeadlessHandler` handler while no app UI is alive: after the app is closed with `stopOnTerminate: false`, or after the service restarts or the device boots. While the app is alive, events go only to the `onX` listeners.',
   },
 };
 
